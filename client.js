@@ -1,6 +1,6 @@
 // 由 src/ 构建生成，不要直接编辑这个文件。
-var __LL_VERSION__ = "0.2.0";
-var __LL_BUILD__ = "2026-11-18 15:37Z";
+var __LL_VERSION__ = "0.3.0";
+var __LL_BUILD__ = "2026-12-14 15:03Z";
 window.__ModuleLoader__.load({
   id: "dsh-learnlab",
   factory(require) {
@@ -16672,9 +16672,9 @@ var app_default = (function() {
           ]) : item.text ? h("div", { key: "body" }, item.streaming ? streamingNodes(item.text) : h(Markdown, { text: item.text })) : h(
             "div",
             { key: "body", className: "ll-hint" },
-            item.stopped ? "\uFF08\u5DF2\u6682\u505C\uFF0C\u8FD9\u4E00\u95EE\u6CA1\u6709\u751F\u6210\u5185\u5BB9\u3002\u53EF\u4EE5\u300C\u6539\u95EE\u9898\u300D\u540E\u91CD\u53D1\u3002\uFF09" : item.failed ? "\uFF08\u8FD9\u4E00\u95EE\u51FA\u9519\u4E86\uFF0C\u53EF\u4EE5\u91CD\u65B0\u751F\u6210\u3002\uFF09" : ""
+            item.stopped ? "\uFF08\u5DF2\u6682\u505C\uFF0C\u8FD9\u4E00\u95EE\u6CA1\u6709\u751F\u6210\u5185\u5BB9\u3002\u53EF\u4EE5\u300C\u6539\u95EE\u9898\u300D\u540E\u91CD\u53D1\u3002\uFF09" : item.failed ? "\uFF08\u8FD9\u4E00\u95EE\u51FA\u9519\u4E86\uFF0C\u53EF\u4EE5\u91CD\u65B0\u751F\u6210\u3002\uFF09" : "\uFF08\u8FD9\u4E00\u6761\u6CA1\u6709\u6B63\u6587\u3002\u53EF\u4EE5\u70B9\u300C\u91CD\u65B0\u751F\u6210\u300D\uFF0C\u6216\u300C\u6539\u95EE\u9898\u300D\u540E\u91CD\u53D1\u3002\uFF09"
           ),
-          item.role === "a" && !item.streaming && (item.text || item.stopped || item.failed) ? h("div", { key: "act", className: "ll-msg-meta ll-msg-actions" }, [
+          item.role === "a" && !item.streaming ? h("div", { key: "act", className: "ll-msg-meta ll-msg-actions" }, [
             item.text ? h("button", {
               key: "save",
               className: "ll-act",

@@ -2025,8 +2025,12 @@ export default (function () {
                 : item.text
                   ? h('div', { key: 'body' }, item.streaming ? streamingNodes(item.text) : h(Markdown, { text: item.text }))
                   : h('div', { key: 'body', className: 'll-hint' },
-                    item.stopped ? '（已暂停，这一问没有生成内容。可以「改问题」后重发。）' : item.failed ? '（这一问出错了，可以重新生成。）' : ''),
-              item.role === 'a' && !item.streaming && (item.text || item.stopped || item.failed)
+                    item.stopped
+                      ? '（已暂停，这一问没有生成内容。可以「改问题」后重发。）'
+                      : item.failed
+                        ? '（这一问出错了，可以重新生成。）'
+                        : '（这一条没有正文。可以点「重新生成」，或「改问题」后重发。）'),
+              item.role === 'a' && !item.streaming
                 ? h('div', { key: 'act', className: 'll-msg-meta ll-msg-actions' }, [
                   item.text
                     ? h('button', {

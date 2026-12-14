@@ -142,6 +142,9 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: PREFIX,
+    // DSH 0.3 起 WebServer 路由默认要求登录凭据；本插件的资源原本就是匿名的（仅监听回环），
+    // 这里显式声明，避免桌面端 IPC 桥 / 同源请求被 401 挡住。
+    auth: 'anonymous',
     handler: (req, res) => {
       handle(ctx, store, req, res).catch((error) => {
         if (!res.headersSent) json(res, { error: error.message }, 500)
@@ -616,15 +619,23 @@ async function* modelStream(ctx, { system, prompt, images, signal }) {
     signal,
     messages: [{ role: 'user', content }],
   })
+  let sawText = false
+  let blockText = ''
   for await (const chunk of stream) {
-    if (chunk.type === 'text-delta') yield { type: 'text', text: chunk.text }
-    else if (chunk.type === 'usage' && chunk.usage) yield { type: 'usage', usage: chunk.usage }
+    if (chunk.type === 'text-delta') {
+      sawText = true
+      yield { type: 'text', text: chunk.text }
+    } else if (chunk.type === 'block-end' && chunk.block?.type === 'text' && chunk.block.text) {
+      // 有的 provider 不发增量，只在结束时给完整的文本块
+      blockText += chunk.block.text
+    } else if (chunk.type === 'usage' && chunk.usage) yield { type: 'usage', usage: chunk.usage }
     else if (chunk.type === 'finish' && chunk.reason?.kind === 'error') {
       throw new Error(chunk.reason.failure?.message ?? '模型调用失败')
     } else if (chunk.type === 'finish' && chunk.reason?.kind === 'aborted') {
       throw new Error('已停止')
     }
   }
+  if (!sawText && blockText) yield { type: 'text', text: blockText }
 }
 
 function openSse(res) {
@@ -684,6 +695,10 @@ async function chat(ctx, store, req, res) {
         usage = event.usage
         sseSend(res, { type: 'usage', usage: event.usage })
       }
+    }
+    if (!answer.trim()) {
+      // 没有正文就别存空记录：多半是模型只产出了思考内容，或者被长度上限截断
+      throw new Error('模型这次没有返回正文（可能只产生了思考内容）。换个模型或重新提问试试。')
     }
     if (body.replaceLast) await store.dropLastChat(body.id, page)
     await store.appendChat(body.id, {
